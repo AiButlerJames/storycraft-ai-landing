@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Storycraft AI — AI Storytelling for Office Teams</title>
+<style>
+  :root{
+    --navy:#0f172a; --teal:#0d9488; --amber:#f59e0b; --ink:#1e293b;
+    --bg:#f8fafc; --card:#ffffff; --muted:#64748b; --border:#e2e8f0;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;}
+  a{color:var(--teal);text-decoration:none;}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px;}
+
+  header.hero{background:linear-gradient(135deg,var(--navy),#1e3a5f);color:#fff;padding:90px 0 70px;}
+  header.hero .wrap{text-align:center;}
+  .badge{display:inline-block;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);
+    padding:6px 16px;border-radius:20px;font-size:13px;letter-spacing:.3px;margin-bottom:22px;color:#cbd5e1;}
+  header.hero h1{font-size:2.6rem;margin:0 0 16px;font-weight:800;letter-spacing:-0.5px;}
+  header.hero h1 span{color:#5eead4;}
+  header.hero p.sub{font-size:1.15rem;color:#cbd5e1;max-width:640px;margin:0 auto 34px;}
+  .cta-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+  .btn{padding:13px 28px;border-radius:8px;font-weight:600;font-size:.95rem;display:inline-block;transition:transform .15s;}
+  .btn:hover{transform:translateY(-1px);}
+  .btn-primary{background:var(--teal);color:#fff;}
+  .btn-ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4);}
+
+  section{padding:64px 0;}
+  section.alt{background:var(--card);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+  h2{font-size:1.9rem;margin:0 0 8px;font-weight:800;color:var(--navy);}
+  p.lede{color:var(--muted);max-width:680px;margin:0 auto 42px;text-align:center;font-size:1.05rem;}
+  .section-head{text-align:center;margin-bottom:10px;}
+
+  .problem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:10px;}
+  .problem-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:26px;}
+  .problem-card .icon{font-size:1.8rem;margin-bottom:10px;}
+  .problem-card h3{margin:0 0 8px;font-size:1.05rem;color:var(--navy);}
+  .problem-card p{margin:0;color:var(--muted);font-size:.92rem;}
+
+  .demo{display:grid;grid-template-columns:1fr 1fr;gap:38px;align-items:center;margin-bottom:76px;}
+  .demo:last-child{margin-bottom:0;}
+  .demo.reverse .demo-copy{order:2;}
+  .demo.reverse .demo-media{order:1;}
+  .demo-copy .tag{display:inline-block;background:#ecfdf5;color:var(--teal);font-weight:700;font-size:.78rem;
+    padding:4px 10px;border-radius:6px;margin-bottom:12px;letter-spacing:.3px;text-transform:uppercase;}
+  .demo-copy h3{font-size:1.5rem;margin:0 0 10px;color:var(--navy);}
+  .demo-copy p{color:var(--muted);margin:0 0 18px;}
+  .demo-copy ul{margin:0 0 20px;padding-left:20px;color:var(--ink);font-size:.95rem;}
+  .demo-copy ul li{margin-bottom:6px;}
+  .demo-media{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;
+    box-shadow:0 8px 24px rgba(15,23,42,.08);}
+  .demo-media iframe{width:100%;height:340px;border:0;display:block;}
+  .demo-media video{width:100%;display:block;background:#000;}
+  .slide-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px;}
+  .slide-strip img{width:100%;border-radius:4px;border:1px solid var(--border);}
+  .media-caption{padding:12px 16px;font-size:.82rem;color:var(--muted);border-top:1px solid var(--border);background:#fafbfc;}
+  .link-row{margin-top:10px;font-size:.88rem;}
+  .link-row a{font-weight:600;margin-right:16px;}
+
+  .pricing-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:10px;}
+  .price-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px 20px;text-align:center;}
+  .price-card.highlight{border-color:var(--teal);box-shadow:0 0 0 2px rgba(13,148,136,.15);}
+  .price-card h4{margin:0 0 6px;font-size:1.0rem;color:var(--navy);}
+  .price-card .price{font-size:1.4rem;font-weight:800;color:var(--teal);margin:8px 0;}
+  .price-card .dur{color:var(--muted);font-size:.82rem;margin-bottom:14px;}
+  .price-card p.desc{color:var(--muted);font-size:.85rem;margin:0;}
+
+  footer{background:var(--navy);color:#94a3b8;padding:40px 0;text-align:center;font-size:.88rem;}
+  footer a{color:#5eead4;}
+  .disclaimer{font-size:.78rem;color:#94a3b8;margin-top:8px;}
+
+  @media(max-width:780px){
+    .demo{grid-template-columns:1fr;}
+    .demo.reverse .demo-copy{order:1;}
+    .demo.reverse .demo-media{order:2;}
+    .problem-grid{grid-template-columns:1fr;}
+    .pricing-grid{grid-template-columns:1fr 1fr;}
+    header.hero h1{font-size:2rem;}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="badge">AI Storytelling Workshops for Office Teams</span>
+    <h1>Turn boring deliverables into things people <span>actually read &amp; watch</span></h1>
+    <p class="sub">Hands-on workshops that teach your team to turn spreadsheets, meeting notes and
+      slide decks into dashboards, presentations and narrated videos — with a Big4 tax-tech
+      background behind the data-safety guardrails.</p>
+    <div class="cta-row">
+      <a href="#portfolio" class="btn btn-primary">See the demos</a>
+      <a href="#pricing" class="btn btn-ghost">Workshop formats &amp; pricing</a>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="section-head"><h2>Sound familiar?</h2></div>
+    <p class="lede">Most teams already have the raw material for great communication — it's just
+      trapped in formats nobody wants to look at.</p>
+    <div class="problem-grid">
+      <div class="problem-card">
+        <div class="icon">📊</div>
+        <h3>Spreadsheets nobody opens</h3>
+        <p>A perfectly good Excel file, full of answers, that gets glanced at once and forgotten.</p>
+      </div>
+      <div class="problem-card">
+        <div class="icon">📝</div>
+        <h3>Minutes that go nowhere</h3>
+        <p>Meeting notes with real decisions buried in paragraphs nobody re-reads before the next meeting.</p>
+      </div>
+      <div class="problem-card">
+        <div class="icon">😴</div>
+        <h3>Decks that lose the room</h3>
+        <p>Management updates that are 100% correct and 0% watchable — read once, forgotten by lunch.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="portfolio">
+  <div class="wrap">
+    <div class="section-head"><h2>See it done — not just explained</h2></div>
+    <p class="lede">Three real transformations, built end-to-end with fictional sample data.
+      This is what your team leaves a workshop with — for their own files.</p>
+
+    <div class="demo">
+      <div class="demo-copy">
+        <span class="tag">Demo 1</span>
+        <h3>Excel → Interactive Dashboard</h3>
+        <p>A 130-row fictional sales spreadsheet, turned into a live, filterable dashboard —
+          no backend, opens in any browser.</p>
+        <ul>
+          <li>KPI cards: revenue, units, avg deal size, growth</li>
+          <li>Trend, region and product breakdown charts</li>
+          <li>Live region/date filters, sortable table</li>
+        </ul>
+        <div class="link-row">
+          <a href="assets/dashboard.html" target="_blank">Open live dashboard →</a>
+          <a href="assets/sample-sales-data.xlsx">Download source Excel</a>
+        </div>
+      </div>
+      <div class="demo-media">
+        <iframe src="assets/dashboard.html" loading="lazy"></iframe>
+        <div class="media-caption">Live, interactive — try the filters yourself.</div>
+      </div>
+    </div>
+
+    <div class="demo reverse">
+      <div class="demo-copy">
+        <span class="tag">Demo 2</span>
+        <h3>Meeting Minutes → Stakeholder Deck</h3>
+        <p>Fictional Q3 business review minutes, rebuilt into a 6-slide branded presentation —
+          not a bullet-point wall.</p>
+        <ul>
+          <li>Executive summary with KPI stat cards</li>
+          <li>Decisions, action items with owners &amp; deadlines</li>
+          <li>Performance chart + milestone timeline</li>
+        </ul>
+        <div class="link-row">
+          <a href="assets/Q3-Business-Review.pptx">Download the .pptx →</a>
+        </div>
+      </div>
+      <div class="demo-media">
+        <div class="slide-strip">
+          <img src="assets/deck-slides/slide-1.png" alt="Slide 1">
+          <img src="assets/deck-slides/slide-2.png" alt="Slide 2">
+          <img src="assets/deck-slides/slide-4.png" alt="Slide 4">
+        </div>
+        <div class="media-caption">3 of 6 slides shown — download for the full deck.</div>
+      </div>
+    </div>
+
+    <div class="demo">
+      <div class="demo-copy">
+        <span class="tag">Demo 3</span>
+        <h3>Boring Deck → Narrated Animated Video</h3>
+        <p>A deliberately dull, text-heavy "Q3 Ops Review" deck, turned into a 90-second
+          narrated video with motion and a natural voiceover.</p>
+        <ul>
+          <li>AI-written narration script, not a slide read-aloud</li>
+          <li>Ken Burns-style animation per slide</li>
+          <li>Real synced audio — watch with sound on</li>
+        </ul>
+      </div>
+      <div class="demo-media">
+        <video controls preload="metadata">
+          <source src="assets/final_narrated_video.mp4" type="video/mp4">
+        </video>
+        <div class="media-caption">91 seconds — before/after transformation of the same content.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="section-head"><h2>Workshop formats</h2></div>
+    <p class="lede">Benchmarked against the current corporate AI-training market. Picked and scoped to your team's size and goal.</p>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <h4>Lunch &amp; Learn</h4>
+        <div class="price">from €900</div>
+        <div class="dur">90 min · up to 20 people</div>
+        <p class="desc">Live demo of all 3 transformations. No hands-on. Great low-commitment intro.</p>
+      </div>
+      <div class="price-card highlight">
+        <h4>Half-Day Workshop</h4>
+        <div class="price">from €1,800</div>
+        <div class="dur">3–4h · up to 12 people</div>
+        <p class="desc">Hands-on with your own files. Pick one transformation, leave with a working output.</p>
+      </div>
+      <div class="price-card">
+        <h4>Full-Day Build Sprint</h4>
+        <div class="price">from €3,500</div>
+        <div class="dur">6–7h · up to 10 people</div>
+        <p class="desc">All three transformations. Team leaves with 3 working deliverables + a data-safety checklist.</p>
+      </div>
+      <div class="price-card">
+        <h4>Department Programme</h4>
+        <div class="price">from €8,000</div>
+        <div class="dur">4–6 sessions</div>
+        <p class="desc">Progressive skill-building with practice between sessions, quoted bespoke.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Storycraft AI — AI storytelling workshops for office teams. Placeholder name — in progress.</p>
+    <p class="disclaimer">All data shown in demos above is entirely fictional, created for portfolio purposes only.</p>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sales Performance Dashboard — FY2025 (Demo)</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg: #0f172a;
+    --panel: #ffffff;
+    --panel-soft: #f8fafc;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --text-soft: #64748b;
+    --accent: #4f46e5;
+    --accent-soft: #eef2ff;
+    --good: #16a34a;
+    --bad: #dc2626;
+    --north: #4f46e5;
+    --south: #0ea5e9;
+    --east: #f59e0b;
+    --west: #ec4899;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 24px rgba(15,23,42,.06);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: linear-gradient(180deg,#0f172a 0%, #0f172a 240px, #f1f5f9 240px, #f1f5f9 100%);
+    color: var(--text);
+    min-height:100vh;
+  }
+  header.topbar{
+    max-width:1280px;
+    margin:0 auto;
+    padding: 28px 28px 0 28px;
+    color:#fff;
+  }
+  .brandrow{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:16px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .brand .logo{
+    width:36px;height:36px;border-radius:10px;
+    background: linear-gradient(135deg,#6366f1,#22d3ee);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:16px;color:#0f172a;
+  }
+  .brand h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.2px;}
+  .brand p{margin:0;font-size:12px;color:#94a3b8;}
+  .tagline{text-align:right;}
+  .tagline .title{font-size:20px;font-weight:700;margin:0;}
+  .tagline .sub{font-size:12.5px;color:#94a3b8;margin:4px 0 0;}
+  .badge-demo{
+    display:inline-block;
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.18);
+    color:#cbd5e1;
+    font-size:11px;
+    padding:3px 10px;
+    border-radius:999px;
+    margin-top:6px;
+  }
+
+  main{
+    max-width:1280px;
+    margin: 0 auto;
+    padding: 24px 28px 60px;
+  }
+
+  .filters{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:16px 20px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:16px;
+    align-items:center;
+    margin-bottom:22px;
+  }
+  .filters .group{display:flex;flex-direction:column;gap:5px;}
+  .filters label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--text-soft);}
+  .filters select{
+    padding:8px 12px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:var(--panel-soft);
+    font-size:13.5px;
+    color:var(--text);
+    min-width:160px;
+    cursor:pointer;
+  }
+  .filters select:focus{outline:2px solid var(--accent); outline-offset:1px;}
+  .filters .reset{
+    margin-left:auto;
+    align-self:flex-end;
+    background:var(--accent-soft);
+    color:var(--accent);
+    border:1px solid #c7d2fe;
+    font-weight:600;
+    font-size:13px;
+    padding:8px 16px;
+    border-radius:8px;
+    cursor:pointer;
+  }
+  .filters .reset:hover{background:#e0e7ff;}
+  .filters .count{font-size:12.5px;color:var(--text-soft); align-self:flex-end;}
+
+  .kpi-grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:18px;
+    margin-bottom:24px;
+  }
+  .kpi-card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:18px 20px;
+    position:relative;
+    overflow:hidden;
+  }
+  .kpi-card .label{font-size:12px;color:var(--text-soft);font-weight:600;text-transform:uppercase;letter-spacing:.04em;}
+  .kpi-card .value{font-size:28px;font-weight:800;margin-top:8px;letter-spacing:-.01em;}
+  .kpi-card .delta{font-size:12.5px;margin-top:6px;font-weight:600;display:inline-flex;align-items:center;gap:4px;}
+  .delta.up{color:var(--good);}
+  .delta.down{color:var(--bad);}
+  .kpi-card .accentbar{
+    position:absolute;top:0;left:0;right:0;height:4px;
+  }
+  .kpi-card:nth-child(1) .accentbar{background:linear-gradient(90deg,#4f46e5,#818cf8);}
+  .kpi-card:nth-child(2) .accentbar{background:linear-gradient(90deg,#0ea5e9,#38bdf8);}
+  .kpi-card:nth-child(3) .accentbar{background:linear-gradient(90deg,#f59e0b,#fbbf24);}
+  .kpi-card:nth-child(4) .accentbar{background:linear-gradient(90deg,#16a34a,#4ade80);}
+
+  .grid-2{
+    display:grid;
+    grid-template-columns: 2fr 1fr;
+    gap:18px;
+    margin-bottom:22px;
+  }
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:20px 22px;
+  }
+  .panel h2{
+    font-size:14.5px;
+    margin:0 0 4px;
+    font-weight:700;
+  }
+  .panel .subhead{
+    font-size:12px;
+    color:var(--text-soft);
+    margin:0 0 14px;
+  }
+  .chart-wrap{position:relative; height:300px;}
+  .chart-wrap.small{height:260px;}
+
+  table.perf{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px;
+  }
+  table.perf th, table.perf td{
+    padding:10px 12px;
+    text-align:left;
+    border-bottom:1px solid var(--border);
+  }
+  table.perf th{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    color:var(--text-soft);
+    font-weight:700;
+    cursor:pointer;
+    user-select:none;
+    white-space:nowrap;
+  }
+  table.perf th:hover{color:var(--accent);}
+  table.perf th .arrow{font-size:9px;margin-left:3px;color:#94a3b8;}
+  table.perf td.num{text-align:right; font-variant-numeric: tabular-nums;}
+  table.perf tbody tr:hover{background:#f8fafc;}
+  .margin-pill{
+    display:inline-block;
+    padding:2px 8px;
+    border-radius:999px;
+    font-size:11.5px;
+    font-weight:700;
+  }
+  .margin-good{background:#dcfce7;color:#15803d;}
+  .margin-mid{background:#fef9c3;color:#854d0e;}
+  .margin-low{background:#fee2e2;color:#b91c1c;}
+
+  footer{
+    text-align:center;
+    color:#94a3b8;
+    font-size:12px;
+    padding:18px 0 4px;
+  }
+
+  @media (max-width: 980px){
+    .kpi-grid{grid-template-columns:repeat(2,1fr);}
+    .grid-2{grid-template-columns:1fr;}
+  }
+  @media (max-width: 560px){
+    .kpi-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brandrow">
+    <div class="brand">
+      <div class="logo">TE</div>
+      <div>
+        <h1>Egri Consulting &mdash; Data Storytelling</h1>
+        <p>Portfolio Demo 01 &middot; Excel &rarr; Interactive Dashboard</p>
+      </div>
+    </div>
+    <div class="tagline">
+      <p class="title">Sales Performance Dashboard</p>
+      <p class="sub">FY2025 &middot; North America Regions</p>
+      <span class="badge-demo">Fictional demo data &mdash; for illustration only</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <section class="filters">
+    <div class="group">
+      <label for="regionFilter">Region</label>
+      <select id="regionFilter">
+        <option value="all">All Regions</option>
+      </select>
+    </div>
+    <div class="group">
+      <label for="productFilter">Product</label>
+      <select id="productFilter">
+        <option value="all">All Products</option>
+      </select>
+    </div>
+    <div class="group">
+      <label for="monthFrom">From</label>
+      <select id="monthFrom"></select>
+    </div>
+    <div class="group">
+      <label for="monthTo">To</label>
+      <select id="monthTo"></select>
+    </div>
+    <span class="count" id="rowCount"></span>
+    <button class="reset" id="resetFilters">Reset filters</button>
+  </section>
+
+  <section class="kpi-grid">
+    <div class="kpi-card">
+      <div class="accentbar"></div>
+      <div class="label">Total Revenue</div>
+      <div class="value" id="kpiRevenue">$0</div>
+      <div class="delta" id="kpiRevenueDelta"></div>
+    </div>
+    <div class="kpi-card">
+      <div class="accentbar"></div>
+      <div class="label">Units Sold</div>
+      <div class="value" id="kpiUnits">0</div>
+      <div class="delta" id="kpiUnitsDelta"></div>
+    </div>
+    <div class="kpi-card">
+      <div class="accentbar"></div>
+      <div class="label">Avg Deal Size</div>
+      <div class="value" id="kpiAvgDeal">$0</div>
+      <div class="delta" id="kpiAvgDealDelta"></div>
+    </div>
+    <div class="kpi-card">
+      <div class="accentbar"></div>
+      <div class="label">Growth (1st Half &rarr; 2nd Half)</div>
+      <div class="value" id="kpiYoy">0%</div>
+      <div class="delta" id="kpiYoyDelta"></div>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="panel">
+      <h2>Revenue Trend</h2>
+      <p class="subhead">Monthly revenue across the selected filters, with gross margin overlay</p>
+      <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+    </div>
+    <div class="panel">
+      <h2>Revenue by Region</h2>
+      <p class="subhead">Share of total revenue</p>
+      <div class="chart-wrap small"><canvas id="regionPie"></canvas></div>
+    </div>
+  </section>
+
+  <section class="grid-2" style="grid-template-columns: 1fr 1fr;">
+    <div class="panel">
+      <h2>Region Breakdown</h2>
+      <p class="subhead">Revenue vs. cost by region</p>
+      <div class="chart-wrap small"><canvas id="regionBar"></canvas></div>
+    </div>
+    <div class="panel">
+      <h2>Product Mix</h2>
+      <p class="subhead">Units sold by product</p>
+      <div class="chart-wrap small"><canvas id="productBar"></canvas></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Product Performance</h2>
+    <p class="subhead">Click column headers to sort</p>
+    <table class="perf" id="perfTable">
+      <thead>
+        <tr>
+          <th data-key="Product">Product <span class="arrow">▾</span></th>
+          <th data-key="Revenue">Revenue <span class="arrow">▾</span></th>
+          <th data-key="Units">Units <span class="arrow">▾</span></th>
+          <th data-key="Cost">Cost <span class="arrow">▾</span></th>
+          <th data-key="Margin">Gross Margin <span class="arrow">▾</span></th>
+          <th data-key="AvgDeal">Avg Deal Size <span class="arrow">▾</span></th>
+        </tr>
+      </thead>
+      <tbody id="perfBody"></tbody>
+    </table>
+  </section>
+
+  <footer>
+    Demo dashboard built from a single Excel export &middot; All figures are synthetic sample data &middot; Egri Consulting
+  </footer>
+
+</main>
+
+<script>
+const SALES_DATA = [{"Date": "2025-01-04", "Region": "North", "Product": "Zenith Analytics", "SalesRep": "Casey Nguyen", "Revenue": 83265.32, "Units": 17, "Cost": 48126.91}, {"Date": "2025-01-04", "Region": "North", "Product": "Pulse Mobile", "SalesRep": "Morgan Lee", "Revenue": 47044.58, "Units": 25, "Cost": 19353.85}, {"Date": "2025-01-06", "Region": "West", "Product": "Zenith Analytics", "SalesRep": "Riley Patel", "Revenue": 46749.51, "Units": 12, "Cost": 29431.27}, {"Date": "2025-01-08", "Region": "West", "Product": "Orbit Cloud", "SalesRep": "Riley Patel", "Revenue": 146391.83, "Units": 54, "Cost": 76756.53}, {"Date": "2025-01-09", "Region": "West", "Product": "Zenith Analytics", "SalesRep": "Taylor Brooks", "Revenue": 104297.04, "Units": 26, "Cost": 64901.3}, {"Date": "2025-01-15", "Region": "West", "Product": "Zenith Analytics", "SalesRep": "Dakota Wells", "Revenue": 196368.44, "Units": 47, "Cost": 122416.07}, {"Date": "2025-01-17", "Region": "North", "Product": "Orbit Cloud", "SalesRep": "Casey Nguyen", "Revenue": 159477.5, "Units": 48, "Cost": 81400.7}, {"Date": "2025-01-18", "Region": "East", "Product": "Orbit Cloud", "SalesRep": "Jordan Smith", "Revenue": 107795.71, "Units": 39, "Cost": 51690.32}, {"Date": "2025-01-22", "Region": "South", "Product": "Zenith Analytics", "SalesRep": "Morgan Lee", "Revenue": 235265.62, "Units": 57, "Cost": 135954.85}, {"Date": "2025-01-23", "Region": "North", "Product": "Orbit Cloud", "SalesRep": "Dakota Wells", "Revenue": 42221.08, "Units": 13, "Cost": 20726.86}, {"Date": "2025-01-24", "Region": "North", "Product": "Orbit Cloud", "SalesRep": "Avery Johnson", "Revenue": 14611.99, "Units": 5, "Cost": 7148.35}, {"Date": "2025-01-26", "Region": "North", "Product": "Pulse Mobile", "SalesRep": "Sydney Clark", "Revenue": 19259.89, "Units": 10, "Cost": 7697.87}, {"Date": "2025-01-27", "Region": "North", "Product": "Nimbus CRM", "SalesRep": "Jamie Carter", "Revenue": 132175.52, "Units": 54, "Cost": 62480.3}, {"Date": "2025-02-10", "Region": "South", "Product": "Nimbus CRM", "SalesRep": "Jordan Smith", "Revenue": 97266.35, "Units": 51, "Cost": 50140.65}, {"Date": "2025-02-15", "Region": "South", "Product": "Zenith Analytics", "SalesRep": "Taylor Brooks", "Revenue": 80223.14, "Units": 18, "Cost": 49099.79}, {"Date": "2025-02-17", "Region": "West", "Product": "Aurora Suite", "SalesRep": "Jamie Carter", "Revenue": 167399.01, "Units": 58, "Cost": 94975.9}, {"Date": "2025-02-17", "Region": "East", "Product": "Orbit Cloud", "SalesRep": "Jamie Carter", "Revenue": 137834.15, "Units": 46, "Cost": 71578.81}, {"Date": "2025-02-18", "Region": "East", "Product": "Zenith Analytics", "SalesRep": "Morgan Lee", "Revenue": 97327.17, "Units": 21, "Cost": 58920.94}, {"Date": "2025-02-19", "Region": "East", "Product": "Nimbus CRM", "SalesRep": "Dakota Wells", "Revenue": 75268.9, "Units": 34, "Cost": 38618.05}, {"Date": "2025-02-24", "Region": "West", "Product": "Orbit Cloud", "SalesRep": "Avery Johnson", "Revenue": 60363.51, "Units": 26, "Cost": 32586.63}, {"Date": "2025-02-24", "Region": "East", "Product": "Orbit Cloud", "SalesRep": "Taylor Brooks", "Revenue": 108728.82, "Units": 35, "Cost": 57798.47}, {"Date": "2025-02-26", "Region": "West", "Product": "Orbit Cloud", "SalesRep": "Morgan Lee", "Revenue": 64840.95, "Units": 27, "Cost": 34997.77}, {"Date": "2025-03-03", "Region": "West", "Product": "Aurora Suite", "SalesRep": "Sydney Clark", "Revenue": 176210.61, "Units": 52, "Cost": 100382.28}, {"Date": "2025-03-08", "Region": "North", "Product": "Aurora Suite", "SalesRep": "Jordan Smith", "Revenue": 32854.65, "Units": 7, "Cost": 17820.73}, {"Date": "2025-03-12", "Region": "West", "Product": "Pulse Mobile", "SalesRep": "Drew Martinez", "Revenue": 95218.58, "Units": 58, "Cost": 39517.13}, {"Date": "2025-03-16", "Region": "South", "Product": "Orbit Cloud", "SalesRep": "Taylor Brooks", "Revenue": 161818.45, "Units": 49, "Cost": 82870.11}, {"Date": "2025-03-16", "Region": "South", "Product": "Pulse Mobile", "SalesRep": "Avery Johnson", "Revenue": 22838.26, "Units": 15, "Cost": 9461.14}, {"Date": "2025-03-17", "Region": "West", "Product": "Aurora Suite", "SalesRep": "Casey Nguyen", "Revenue": 56838.5, "Units": 17, "Cost": 29783.6}, {"Date": "2025-03-18", "Region": "South", "Product": "Orbit Cloud", "SalesRep": "Casey Nguyen", "Revenue": 8331.5, "Units": 3, "Cost": 4299.23}, {"Date": "2025-03-21", "Region": "North", "Product": "Aurora Suite", "SalesRep": "Avery Johnson", "Revenue": 221962.58, "Units": 49, "Cost": 129650.47}, {"Date": "2025-03-29", "Region": "East", "Product": "Nimbus CRM", "SalesRep": "Jamie Carter", "Revenue": 51216.57, "Units": 18, "Cost": 26381.12}, {"Date": "2025-03-30", "Region": "North", "Product": "Orbit Cloud", "SalesRep": "Jordan Smith", "Revenue": 113014.1, "Units": 34, "Cost": 60506.78}, {"Date": "2025-03-30", "Region": "South", "Product": "Zenith Analytics", "SalesRep": "Avery Johnson", "Revenue": 230399.0, "Units": 45, "Cost": 139200.58}, {"Date": "2025-03-31", "Region": "South", "Product": "Zenith Analytics", "SalesRep": "Sydney Clark", "Revenue": 294462.81, "Units": 58, "Cost": 189993.38}, {"Date": "2025-04-03", "Region": "South", "Product": "Pulse Mobile", "SalesRep": "Morgan Lee", "Revenue": 105364.79, "Units": 59, "Cost": 43210.5}, {"Date": "2025-04-07", "Region": "South", "Product": "Orbit Cloud", "SalesRep": "Drew Martinez", "Revenue": 34964.6, "Units": 11, "Cost": 17241.23}, {"Date": "2025-04-08", "Region": "North", "Product": "Pulse Mobile", "SalesRep": "Sydney Clark", "Revenue": 17464.16, "Units": 9, "Cost": 7543.87}, {"Date": "2025-04-18", "Region": "West", "Product": "Nimbus CRM", "SalesRep": "Casey Nguyen", "Revenue": 47756.53, "Units": 21, "Cost": 21951.26}, {"Date": "2025-04-24", "Region": "North", "Product": "Zenith Analytics", "SalesRep": "Jamie Carter", "Revenue": 39023.91, "Units": 6, "Cost": 23774.24}, {"Date": "2025-04-27", "Region": "North", "Product": "Aurora Suite", "SalesRep": "Casey Nguyen", "Revenue": 63463.19, "Units": 13, "Cost": 35343.74}, {"Date": "2025-04-28", "Region": "West", "Product": "Aurora Suite", "SalesRep": "Taylor Brooks", "Revenue": 94654.94, "Units": 27, "Cost": 52099.51}, {"Date": "2025-04-28", "Region": "South", "Product": "Aurora Suite", "SalesRep": "Sydney Clark", "Revenue": 35187.86, "Units": 8, "Cost": 18558.05}, {"Date": "2025-04-30", "Region": "West", "Product": "Zenith Analytics", "SalesRep": "Avery Johnson", "Revenue": 256791.46, "Units": 47, "Cost": 166309.18}, {"Date": "2025-05-04", "Region": "North", "Product": "Orbit Cloud", "SalesRep": "Casey Nguyen", "Revenue": 138233.6, "Units": 35, "Cost": 74046.47}, {"Date": "2025-05-05", "Region": "East", "Product": "Zenith Analytics", "SalesRep": "Reese Thompson", "Revenue": 103377.84, "Units": 16, "Cost": 60567.07}, {"Date": "2025-05-09", "Region": "South", "Product": "Zenith Analytics", "SalesRep": "Casey Nguyen", "Revenue": 104218.79, "Units": 19, "Cost": 64864.92}, {"Date": "2025-05-10", "Region": "West", "Product": "Zenith Analytics", "SalesRep": "Morgan Lee", "Revenue": 15788.53, "Units": 3, "Cost": 10229.06}, {"Date": "2025-05-10", "Region": "North", "Product": "Nimbus CRM", "SalesRep": "Riley Patel", "Revenue": 35195.69, "Units": 10, "Cost": 17679.74}, {"Date": "2025-05-20", "Region": "North", "Product": "Pulse Mobile", "SalesRep": "Dakota Wells", "Revenue": 91597.13, "Units": 40, "Cost": 36313.8}, {"Date": "2025-05-23", "Region": "East", "Product": "Orbit Cloud", "SalesRep": "Dakota Wells", "Revenue": 122807.6, "Units": 36, "Cost": 64856.14}, {"Date": "2025-05-29", "Region": "North", "Product": "Nimbus CRM", "SalesRep": "Jordan Smith", "Revenue": 63873.25, "Units": 21, "Cost": 32449.25}, {"Date": "2025-06-03", "Region": "West", "Product": "Zenith Analytics", "SalesRep": "Jamie Carter", "Revenue": 16279.32, "Units": 3, "Cost": 9445.33}, {"Date": "2025-06-03", "Region": "South", "Product": "Orbit Cloud", "SalesRep": "Jamie Carter", "Revenue": 197467.94, "Units": 56, "Cost": 100889.16}, {"Date": "2025-06-06", "Region": "South", "Product": "Pulse Mobile", "SalesRep": "Jamie Carter", "Revenue": 28958.93, "Units": 14, "Cost": 11504.62}, {"Date": "2025-06-09", "Region": "South", "Product": "Pulse Mobile", "SalesRep": "Sydney Clark", "Revenue": 93431.31, "Units": 48, "Cost": 35550.88}, {"Date": "2025-06-10", "Region": "South", "Product": "Nimbus CRM", "SalesRep": "Jamie Carter", "Revenue": 120499.16, "Units": 45, "Cost": 57415.87}, {"Date": "2025-06-14", "Region": "South", "Product": "Aurora Suite", "SalesRep": "Riley Patel", "Revenue": 129380.87, "Units": 26, "Cost": 74966.22}, {"Date": "2025-06-25", "Region": "West", "Product": "Orbit Cloud", "SalesRep": "Harper Collins", "Revenue": 44669.45, "Units": 12, "Cost": 21905.36}, {"Date": "2025-06-27", "Region": "East", "Product": "Aurora Suite", "SalesRep": "Morgan Lee", "Revenue": 328792.36, "Units": 59, "Cost": 175991.9}, {"Date": "2025-06-28", "Region": "East", "Product": "Orbit Cloud", "SalesRep": "Drew Martinez", "Revenue": 82203.74, "Units": 19, "Cost": 43567.71}, {"Date": "2025-06-28", "Region": "North", "Product": "Zenith Analytics", "SalesRep": "Casey Nguyen", "Revenue": 313409.4, "Units": 46, "Cost": 181156.24}, {"Date": "2025-06-28", "Region": "North", "Product": "Pulse Mobile", "SalesRep": "Casey Nguyen", "Revenue": 38133.48, "Units": 15, "Cost": 15403.48}, {"Date": "2025-06-28", "Region": "North", "Product": "Zenith Analytics", "SalesRep": "Jordan Smith", "Revenue": 316185.87, "Units": 44, "Cost": 196984.56}, {"Date": "2025-06-30", "Region": "West", "Product": "Nimbus CRM", "SalesRep": "Riley Patel", "Revenue": 37154.49, "Units": 13, "Cost": 17193.06}, {"Date": "2025-07-01", "Region": "South", "Product": "Zenith Analytics", "SalesRep": "Avery Johnson", "Revenue": 37333.66, "Units": 7, "Cost": 23961.49}, {"Date": "2025-07-01", "Region": "East", "Product": "Zenith Analytics", "SalesRep": "Casey Nguyen", "Revenue": 171549.73, "Units": 30, "Cost": 105901.01}, {"Date": "2025-07-02", "Region": "North", "Product": "Orbit Cloud", "SalesRep": "Avery Johnson", "Revenue": 94647.91, "Units": 25, "Cost": 46887.54}, {"Date": "2025-07-03", "Region": "South", "Product": "Zenith Analytics", "SalesRep": "Casey Nguyen", "Revenue": 248374.47, "Units": 54, "Cost": 142046.65}, {"Date": "2025-07-11", "Region": "West", "Product": "Pulse Mobile", "SalesRep": "Drew Martinez", "Revenue": 67021.37, "Units": 46, "Cost": 27117.23}, {"Date": "2025-07-14", "Region": "East", "Product": "Pulse Mobile", "SalesRep": "Harper Collins", "Revenue": 38276.32, "Units": 21, "Cost": 14926.83}, {"Date": "2025-07-20", "Region": "North", "Product": "Pulse Mobile", "SalesRep": "Reese Thompson", "Revenue": 28168.59, "Units": 15, "Cost": 11742.27}, {"Date": "2025-07-20", "Region": "East", "Product": "Aurora Suite", "SalesRep": "Harper Collins", "Revenue": 242347.53, "Units": 60, "Cost": 131985.82}, {"Date": "2025-07-22", "Region": "West", "Product": "Nimbus CRM", "SalesRep": "Reese Thompson", "Revenue": 83596.1, "Units": 39, "Cost": 40978.08}, {"Date": "2025-07-29", "Region": "South", "Product": "Aurora Suite", "SalesRep": "Riley Patel", "Revenue": 137592.02, "Units": 35, "Cost": 77984.01}, {"Date": "2025-08-05", "Region": "South", "Product": "Nimbus CRM", "SalesRep": "Avery Johnson", "Revenue": 101719.95, "Units": 47, "Cost": 47742.33}, {"Date": "2025-08-08", "Region": "East", "Product": "Orbit Cloud", "SalesRep": "Drew Martinez", "Revenue": 132977.26, "Units": 43, "Cost": 66966.25}, {"Date": "2025-08-15", "Region": "North", "Product": "Orbit Cloud", "SalesRep": "Casey Nguyen", "Revenue": 188257.7, "Units": 57, "Cost": 91054.04}, {"Date": "2025-08-15", "Region": "East", "Product": "Pulse Mobile", "SalesRep": "Reese Thompson", "Revenue": 102171.8, "Units": 55, "Cost": 41507.14}, {"Date": "2025-08-16", "Region": "North", "Product": "Pulse Mobile", "SalesRep": "Avery Johnson", "Revenue": 117982.15, "Units": 59, "Cost": 46026.09}, {"Date": "2025-08-23", "Region": "West", "Product": "Pulse Mobile", "SalesRep": "Avery Johnson", "Revenue": 25521.73, "Units": 18, "Cost": 10610.82}, {"Date": "2025-08-23", "Region": "East", "Product": "Nimbus CRM", "SalesRep": "Riley Patel", "Revenue": 59469.08, "Units": 24, "Cost": 29122.34}, {"Date": "2025-08-27", "Region": "West", "Product": "Nimbus CRM", "SalesRep": "Harper Collins", "Revenue": 127146.66, "Units": 58, "Cost": 60035.29}, {"Date": "2025-08-29", "Region": "North", "Product": "Pulse Mobile", "SalesRep": "Casey Nguyen", "Revenue": 28947.25, "Units": 14, "Cost": 12047.48}, {"Date": "2025-09-05", "Region": "West", "Product": "Nimbus CRM", "SalesRep": "Jamie Carter", "Revenue": 50604.25, "Units": 19, "Cost": 23743.9}, {"Date": "2025-09-07", "Region": "North", "Product": "Orbit Cloud", "SalesRep": "Taylor Brooks", "Revenue": 73720.48, "Units": 18, "Cost": 38225.16}, {"Date": "2025-09-11", "Region": "West", "Product": "Nimbus CRM", "SalesRep": "Drew Martinez", "Revenue": 32909.69, "Units": 11, "Cost": 16103.68}, {"Date": "2025-09-11", "Region": "East", "Product": "Pulse Mobile", "SalesRep": "Riley Patel", "Revenue": 122575.01, "Units": 51, "Cost": 49265.52}, {"Date": "2025-09-12", "Region": "South", "Product": "Aurora Suite", "SalesRep": "Dakota Wells", "Revenue": 24452.87, "Units": 5, "Cost": 14436.91}, {"Date": "2025-09-13", "Region": "North", "Product": "Orbit Cloud", "SalesRep": "Avery Johnson", "Revenue": 131638.95, "Units": 33, "Cost": 65538.34}, {"Date": "2025-09-14", "Region": "East", "Product": "Orbit Cloud", "SalesRep": "Drew Martinez", "Revenue": 106944.71, "Units": 29, "Cost": 56588.5}, {"Date": "2025-09-25", "Region": "West", "Product": "Pulse Mobile", "SalesRep": "Sydney Clark", "Revenue": 98911.97, "Units": 50, "Cost": 41700.61}, {"Date": "2025-09-27", "Region": "North", "Product": "Pulse Mobile", "SalesRep": "Jamie Carter", "Revenue": 121674.15, "Units": 50, "Cost": 52562.65}, {"Date": "2025-09-29", "Region": "South", "Product": "Pulse Mobile", "SalesRep": "Casey Nguyen", "Revenue": 39378.97, "Units": 20, "Cost": 15023.44}, {"Date": "2025-09-30", "Region": "West", "Product": "Orbit Cloud", "SalesRep": "Reese Thompson", "Revenue": 141145.41, "Units": 45, "Cost": 72940.95}, {"Date": "2025-10-03", "Region": "East", "Product": "Aurora Suite", "SalesRep": "Avery Johnson", "Revenue": 303440.62, "Units": 55, "Cost": 167953.45}, {"Date": "2025-10-07", "Region": "East", "Product": "Zenith Analytics", "SalesRep": "Jordan Smith", "Revenue": 152959.16, "Units": 20, "Cost": 95552.41}, {"Date": "2025-10-09", "Region": "West", "Product": "Pulse Mobile", "SalesRep": "Avery Johnson", "Revenue": 116847.37, "Units": 55, "Cost": 46032.79}, {"Date": "2025-10-09", "Region": "North", "Product": "Orbit Cloud", "SalesRep": "Casey Nguyen", "Revenue": 36087.66, "Units": 8, "Cost": 18095.0}, {"Date": "2025-10-12", "Region": "West", "Product": "Nimbus CRM", "SalesRep": "Avery Johnson", "Revenue": 42984.8, "Units": 14, "Cost": 22190.71}, {"Date": "2025-10-19", "Region": "West", "Product": "Pulse Mobile", "SalesRep": "Harper Collins", "Revenue": 27877.02, "Units": 15, "Cost": 11594.39}, {"Date": "2025-10-19", "Region": "West", "Product": "Zenith Analytics", "SalesRep": "Jamie Carter", "Revenue": 221666.8, "Units": 34, "Cost": 129494.09}, {"Date": "2025-10-20", "Region": "North", "Product": "Nimbus CRM", "SalesRep": "Riley Patel", "Revenue": 34262.52, "Units": 9, "Cost": 17609.65}, {"Date": "2025-10-21", "Region": "South", "Product": "Aurora Suite", "SalesRep": "Harper Collins", "Revenue": 249755.46, "Units": 52, "Cost": 142716.39}, {"Date": "2025-10-26", "Region": "North", "Product": "Orbit Cloud", "SalesRep": "Jamie Carter", "Revenue": 119704.66, "Units": 25, "Cost": 62006.88}, {"Date": "2025-10-28", "Region": "South", "Product": "Aurora Suite", "SalesRep": "Riley Patel", "Revenue": 292182.9, "Units": 59, "Cost": 168343.82}, {"Date": "2025-10-31", "Region": "South", "Product": "Pulse Mobile", "SalesRep": "Harper Collins", "Revenue": 42900.16, "Units": 19, "Cost": 16676.37}, {"Date": "2025-11-01", "Region": "South", "Product": "Zenith Analytics", "SalesRep": "Jamie Carter", "Revenue": 41063.19, "Units": 6, "Cost": 25639.8}, {"Date": "2025-11-03", "Region": "East", "Product": "Nimbus CRM", "SalesRep": "Avery Johnson", "Revenue": 160673.96, "Units": 47, "Cost": 79924.23}, {"Date": "2025-11-05", "Region": "West", "Product": "Aurora Suite", "SalesRep": "Jamie Carter", "Revenue": 186201.13, "Units": 39, "Cost": 103663.39}, {"Date": "2025-11-07", "Region": "East", "Product": "Aurora Suite", "SalesRep": "Harper Collins", "Revenue": 234806.8, "Units": 37, "Cost": 134273.49}, {"Date": "2025-11-07", "Region": "South", "Product": "Pulse Mobile", "SalesRep": "Riley Patel", "Revenue": 112584.51, "Units": 49, "Cost": 47232.67}, {"Date": "2025-11-11", "Region": "East", "Product": "Pulse Mobile", "SalesRep": "Riley Patel", "Revenue": 52156.73, "Units": 22, "Cost": 20146.79}, {"Date": "2025-11-11", "Region": "South", "Product": "Aurora Suite", "SalesRep": "Riley Patel", "Revenue": 304113.77, "Units": 58, "Cost": 176775.64}, {"Date": "2025-11-12", "Region": "West", "Product": "Orbit Cloud", "SalesRep": "Sydney Clark", "Revenue": 96549.73, "Units": 25, "Cost": 50542.41}, {"Date": "2025-11-13", "Region": "West", "Product": "Aurora Suite", "SalesRep": "Reese Thompson", "Revenue": 222553.52, "Units": 43, "Cost": 118698.58}, {"Date": "2025-11-20", "Region": "East", "Product": "Aurora Suite", "SalesRep": "Casey Nguyen", "Revenue": 115582.42, "Units": 21, "Cost": 61874.75}, {"Date": "2025-11-25", "Region": "South", "Product": "Pulse Mobile", "SalesRep": "Dakota Wells", "Revenue": 108146.71, "Units": 48, "Cost": 45554.91}, {"Date": "2025-11-26", "Region": "East", "Product": "Aurora Suite", "SalesRep": "Casey Nguyen", "Revenue": 58888.11, "Units": 10, "Cost": 32521.34}, {"Date": "2025-12-03", "Region": "South", "Product": "Zenith Analytics", "SalesRep": "Dakota Wells", "Revenue": 317404.71, "Units": 40, "Cost": 204036.04}, {"Date": "2025-12-04", "Region": "South", "Product": "Nimbus CRM", "SalesRep": "Riley Patel", "Revenue": 152606.94, "Units": 45, "Cost": 71872.92}, {"Date": "2025-12-05", "Region": "North", "Product": "Aurora Suite", "SalesRep": "Taylor Brooks", "Revenue": 368840.95, "Units": 53, "Cost": 212471.01}, {"Date": "2025-12-10", "Region": "North", "Product": "Nimbus CRM", "SalesRep": "Riley Patel", "Revenue": 205718.8, "Units": 48, "Cost": 104842.42}, {"Date": "2025-12-14", "Region": "North", "Product": "Orbit Cloud", "SalesRep": "Casey Nguyen", "Revenue": 232653.59, "Units": 44, "Cost": 114527.48}, {"Date": "2025-12-18", "Region": "North", "Product": "Nimbus CRM", "SalesRep": "Jamie Carter", "Revenue": 128648.68, "Units": 29, "Cost": 63430.72}, {"Date": "2025-12-19", "Region": "West", "Product": "Zenith Analytics", "SalesRep": "Reese Thompson", "Revenue": 278971.01, "Units": 42, "Cost": 179905.19}, {"Date": "2025-12-19", "Region": "East", "Product": "Pulse Mobile", "SalesRep": "Morgan Lee", "Revenue": 94049.23, "Units": 32, "Cost": 39160.8}, {"Date": "2025-12-22", "Region": "North", "Product": "Zenith Analytics", "SalesRep": "Reese Thompson", "Revenue": 48976.83, "Units": 5, "Cost": 28586.06}, {"Date": "2025-12-26", "Region": "South", "Product": "Orbit Cloud", "SalesRep": "Avery Johnson", "Revenue": 157529.96, "Units": 31, "Cost": 77871.46}, {"Date": "2025-12-29", "Region": "West", "Product": "Zenith Analytics", "SalesRep": "Reese Thompson", "Revenue": 125250.13, "Units": 19, "Cost": 73629.05}, {"Date": "2025-12-31", "Region": "East", "Product": "Orbit Cloud", "SalesRep": "Sydney Clark", "Revenue": 174340.7, "Units": 34, "Cost": 89588.87}];
+
+const fmtMoney = (v) => '$' + Math.round(v).toLocaleString('en-US');
+const fmtMoneyFull = (v) => '$' + v.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+const fmtNum = (v) => Math.round(v).toLocaleString('en-US');
+const monthKey = (d) => d.slice(0,7); // YYYY-MM
+const monthLabel = (key) => {
+  const [y,m] = key.split('-');
+  const names = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return names[parseInt(m,10)-1] + ' ' + y;
+};
+
+const REGION_COLORS = {North:'#4f46e5', South:'#0ea5e9', East:'#f59e0b', West:'#ec4899'};
+const PRODUCT_COLORS = ['#4f46e5','#0ea5e9','#f59e0b','#ec4899','#16a34a'];
+
+let charts = {};
+
+function uniqueSorted(arr){ return Array.from(new Set(arr)).sort(); }
+
+function populateFilters(){
+  const regions = uniqueSorted(SALES_DATA.map(r=>r.Region));
+  const products = uniqueSorted(SALES_DATA.map(r=>r.Product));
+  const months = uniqueSorted(SALES_DATA.map(r=>monthKey(r.Date)));
+
+  const regionSel = document.getElementById('regionFilter');
+  regions.forEach(r=>{
+    const o = document.createElement('option'); o.value=r; o.textContent=r; regionSel.appendChild(o);
+  });
+  const productSel = document.getElementById('productFilter');
+  products.forEach(p=>{
+    const o = document.createElement('option'); o.value=p; o.textContent=p; productSel.appendChild(o);
+  });
+  const fromSel = document.getElementById('monthFrom');
+  const toSel = document.getElementById('monthTo');
+  months.forEach(m=>{
+    const o1 = document.createElement('option'); o1.value=m; o1.textContent=monthLabel(m); fromSel.appendChild(o1);
+    const o2 = document.createElement('option'); o2.value=m; o2.textContent=monthLabel(m); toSel.appendChild(o2);
+  });
+  fromSel.value = months[0];
+  toSel.value = months[months.length-1];
+}
+
+function getFiltered(){
+  const region = document.getElementById('regionFilter').value;
+  const product = document.getElementById('productFilter').value;
+  const from = document.getElementById('monthFrom').value;
+  const to = document.getElementById('monthTo').value;
+  return SALES_DATA.filter(r=>{
+    const mk = monthKey(r.Date);
+    if(region!=='all' && r.Region!==region) return false;
+    if(product!=='all' && r.Product!==product) return false;
+    if(mk < from || mk > to) return false;
+    return true;
+  });
+}
+
+function destroyCharts(){
+  Object.values(charts).forEach(c=>c && c.destroy());
+  charts = {};
+}
+
+function render(){
+  const data = getFiltered();
+  document.getElementById('rowCount').textContent = data.length + ' of ' + SALES_DATA.length + ' transactions shown';
+
+  // KPIs
+  const totalRevenue = data.reduce((s,r)=>s+r.Revenue,0);
+  const totalUnits = data.reduce((s,r)=>s+r.Units,0);
+  const avgDeal = data.length ? totalRevenue/data.length : 0;
+
+  document.getElementById('kpiRevenue').textContent = fmtMoney(totalRevenue);
+  document.getElementById('kpiUnits').textContent = fmtNum(totalUnits);
+  document.getElementById('kpiAvgDeal').textContent = fmtMoney(avgDeal);
+
+  // Growth: compare first half vs second half of the selected month range
+  const months = uniqueSorted(data.map(r=>monthKey(r.Date)));
+  let growthText = 'n/a', growthUp = true;
+  if(months.length >= 2){
+    const mid = Math.ceil(months.length/2);
+    const firstHalfMonths = new Set(months.slice(0, mid));
+    const secondHalfMonths = new Set(months.slice(mid));
+    const firstRev = data.filter(r=>firstHalfMonths.has(monthKey(r.Date))).reduce((s,r)=>s+r.Revenue,0);
+    const secondRev = data.filter(r=>secondHalfMonths.has(monthKey(r.Date))).reduce((s,r)=>s+r.Revenue,0);
+    if(firstRev > 0){
+      const growth = ((secondRev-firstRev)/firstRev)*100;
+      growthUp = growth >= 0;
+      growthText = (growth>=0?'+':'') + growth.toFixed(1) + '%';
+    }
+  }
+  const yoyEl = document.getElementById('kpiYoy');
+  yoyEl.textContent = growthText;
+
+  const revDelta = document.getElementById('kpiRevenueDelta');
+  revDelta.className = 'delta ' + (growthUp ? 'up':'down');
+  revDelta.textContent = (growthUp?'▲ ':'▼ ') + 'Trending ' + (growthUp?'up':'down') + ' vs. first half';
+
+  const unitsDelta = document.getElementById('kpiUnitsDelta');
+  unitsDelta.className = 'delta up';
+  unitsDelta.textContent = data.length + ' transactions';
+
+  const avgDealDelta = document.getElementById('kpiAvgDealDelta');
+  avgDealDelta.className = 'delta up';
+  avgDealDelta.textContent = 'across ' + uniqueSorted(data.map(r=>r.Region)).length + ' region(s)';
+
+  const yoyDelta = document.getElementById('kpiYoyDelta');
+  yoyDelta.className = 'delta ' + (growthUp ? 'up':'down');
+  yoyDelta.textContent = growthUp ? '▲ Momentum building' : '▼ Needs attention';
+
+  renderTrendChart(data, months);
+  renderRegionPie(data);
+  renderRegionBar(data);
+  renderProductBar(data);
+  renderTable(data);
+}
+
+function renderTrendChart(data, months){
+  const revByMonth = {}, costByMonth = {};
+  months.forEach(m=>{ revByMonth[m]=0; costByMonth[m]=0; });
+  data.forEach(r=>{
+    const mk = monthKey(r.Date);
+    revByMonth[mk] = (revByMonth[mk]||0) + r.Revenue;
+    costByMonth[mk] = (costByMonth[mk]||0) + r.Cost;
+  });
+  const labels = months.map(monthLabel);
+  const revSeries = months.map(m=>revByMonth[m]);
+  const marginSeries = months.map(m=> revByMonth[m] ? ((revByMonth[m]-costByMonth[m])/revByMonth[m]*100) : 0);
+
+  const ctx = document.getElementById('trendChart');
+  charts.trend = new Chart(ctx, {
+    data: {
+      labels,
+      datasets: [
+        {
+          type:'line',
+          label:'Revenue',
+          data: revSeries,
+          borderColor:'#4f46e5',
+          backgroundColor:'rgba(79,70,229,0.08)',
+          fill:true,
+          tension:0.35,
+          pointRadius:3,
+          pointBackgroundColor:'#4f46e5',
+          yAxisID:'y',
+          order:1
+        },
+        {
+          type:'line',
+          label:'Gross Margin %',
+          data: marginSeries,
+          borderColor:'#f59e0b',
+          backgroundColor:'rgba(245,158,11,0.0)',
+          borderDash:[5,4],
+          tension:0.35,
+          pointRadius:2,
+          yAxisID:'y1',
+          order:2
+        }
+      ]
+    },
+    options: {
+      responsive:true,
+      maintainAspectRatio:false,
+      interaction:{mode:'index', intersect:false},
+      plugins:{
+        legend:{position:'top', labels:{usePointStyle:true, boxWidth:8, font:{size:11.5}}},
+        tooltip:{
+          callbacks:{
+            label: (ctx)=>{
+              if(ctx.dataset.label === 'Revenue') return ' Revenue: ' + fmtMoney(ctx.parsed.y);
+              return ' Gross Margin: ' + ctx.parsed.y.toFixed(1) + '%';
+            }
+          }
+        }
+      },
+      scales:{
+        y:{ position:'left', ticks:{ callback:(v)=>'$'+ (v/1000).toFixed(0)+'k'}, grid:{color:'#f1f5f9'} },
+        y1:{ position:'right', min:0, max:100, ticks:{ callback:(v)=>v+'%'}, grid:{display:false} },
+        x:{ grid:{display:false} }
+      }
+    }
+  });
+}
+
+function renderRegionPie(data){
+  const totals = {};
+  data.forEach(r=>{ totals[r.Region] = (totals[r.Region]||0) + r.Revenue; });
+  const labels = Object.keys(totals);
+  const values = labels.map(l=>totals[l]);
+  const colors = labels.map(l=>REGION_COLORS[l] || '#94a3b8');
+
+  const ctx = document.getElementById('regionPie');
+  charts.pie = new Chart(ctx, {
+    type:'doughnut',
+    data:{ labels, datasets:[{ data: values, backgroundColor: colors, borderWidth:2, borderColor:'#fff' }] },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      cutout:'62%',
+      plugins:{
+        legend:{position:'bottom', labels:{boxWidth:8, font:{size:11.5}}},
+        tooltip:{ callbacks:{ label:(ctx)=> ` ${ctx.label}: ${fmtMoney(ctx.parsed)}` } }
+      }
+    }
+  });
+}
+
+function renderRegionBar(data){
+  const regions = uniqueSorted(data.map(r=>r.Region));
+  const rev = regions.map(reg => data.filter(r=>r.Region===reg).reduce((s,r)=>s+r.Revenue,0));
+  const cost = regions.map(reg => data.filter(r=>r.Region===reg).reduce((s,r)=>s+r.Cost,0));
+
+  const ctx = document.getElementById('regionBar');
+  charts.regionBar = new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels: regions,
+      datasets:[
+        { label:'Revenue', data: rev, backgroundColor:'#4f46e5', borderRadius:6, maxBarThickness:40 },
+        { label:'Cost', data: cost, backgroundColor:'#c7d2fe', borderRadius:6, maxBarThickness:40 }
+      ]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      plugins:{ legend:{position:'bottom', labels:{boxWidth:8, font:{size:11.5}}},
+        tooltip:{ callbacks:{ label:(ctx)=> ` ${ctx.dataset.label}: ${fmtMoney(ctx.parsed.y)}` } } },
+      scales:{
+        y:{ ticks:{ callback:(v)=>'$'+(v/1000).toFixed(0)+'k'}, grid:{color:'#f1f5f9'} },
+        x:{ grid:{display:false} }
+      }
+    }
+  });
+}
+
+function renderProductBar(data){
+  const products = uniqueSorted(data.map(r=>r.Product));
+  const units = products.map(p => data.filter(r=>r.Product===p).reduce((s,r)=>s+r.Units,0));
+
+  const ctx = document.getElementById('productBar');
+  charts.productBar = new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels: products,
+      datasets:[{ label:'Units Sold', data: units, backgroundColor: PRODUCT_COLORS, borderRadius:6, maxBarThickness:40 }]
+    },
+    options:{
+      indexAxis:'y',
+      responsive:true,
+      maintainAspectRatio:false,
+      plugins:{ legend:{display:false},
+        tooltip:{ callbacks:{ label:(ctx)=> ` ${fmtNum(ctx.parsed.x)} units` } } },
+      scales:{
+        x:{ grid:{color:'#f1f5f9'} },
+        y:{ grid:{display:false} }
+      }
+    }
+  });
+}
+
+let sortState = {key:'Revenue', dir:-1};
+
+function computeProductRows(data){
+  const products = uniqueSorted(data.map(r=>r.Product));
+  return products.map(p=>{
+    const rows = data.filter(r=>r.Product===p);
+    const revenue = rows.reduce((s,r)=>s+r.Revenue,0);
+    const cost = rows.reduce((s,r)=>s+r.Cost,0);
+    const units = rows.reduce((s,r)=>s+r.Units,0);
+    const margin = revenue ? (revenue-cost)/revenue*100 : 0;
+    const avgDeal = rows.length ? revenue/rows.length : 0;
+    return { Product:p, Revenue:revenue, Units:units, Cost:cost, Margin:margin, AvgDeal:avgDeal };
+  });
+}
+
+function renderTable(data){
+  let rows = computeProductRows(data);
+  rows.sort((a,b)=> (a[sortState.key] > b[sortState.key] ? 1 : -1) * sortState.dir);
+
+  const tbody = document.getElementById('perfBody');
+  tbody.innerHTML = '';
+  rows.forEach(r=>{
+    const tr = document.createElement('tr');
+    const marginClass = r.Margin >= 50 ? 'margin-good' : (r.Margin >= 35 ? 'margin-mid' : 'margin-low');
+    tr.innerHTML = `
+      <td>${r.Product}</td>
+      <td class="num">${fmtMoney(r.Revenue)}</td>
+      <td class="num">${fmtNum(r.Units)}</td>
+      <td class="num">${fmtMoney(r.Cost)}</td>
+      <td class="num"><span class="margin-pill ${marginClass}">${r.Margin.toFixed(1)}%</span></td>
+      <td class="num">${fmtMoney(r.AvgDeal)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function wireEvents(){
+  ['regionFilter','productFilter','monthFrom','monthTo'].forEach(id=>{
+    document.getElementById(id).addEventListener('change', ()=>{ destroyCharts(); render(); });
+  });
+  document.getElementById('resetFilters').addEventListener('click', ()=>{
+    document.getElementById('regionFilter').value='all';
+    document.getElementById('productFilter').value='all';
+    const months = uniqueSorted(SALES_DATA.map(r=>monthKey(r.Date)));
+    document.getElementById('monthFrom').value = months[0];
+    document.getElementById('monthTo').value = months[months.length-1];
+    destroyCharts(); render();
+  });
+  document.querySelectorAll('#perfTable th').forEach(th=>{
+    th.addEventListener('click', ()=>{
+      const key = th.dataset.key;
+      if(sortState.key === key){ sortState.dir *= -1; } else { sortState = {key, dir:-1}; }
+      renderTable(getFiltered());
+    });
+  });
+}
+
+populateFilters();
+wireEvents();
+render();
+</script>
+</body>
+</html>
